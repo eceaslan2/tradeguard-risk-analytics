@@ -1,14 +1,22 @@
-# TradeGuard — Trading Surveillance & Risk Analytics
+# TradeGuard
 
-An educational, reproducible trading analytics MVP built with Python, pandas, NumPy, SQLite, Streamlit and pytest. Uses **synthetic executions only**.
+**Trading surveillance and risk analytics · Ece Aslan**
 
-## Features
-- Seeded synthetic trade generator for NG, ES, NQ and CL.
-- Data-quality reporting: missing values, duplicate IDs, invalid sides, quantities and prices.
-- Explainable large-notional investigation alerts, linked to trade IDs and downloadable as CSV.
-- SQLite persistence with primary-key enforcement and round-trip tests.
-- Historical 95% Value-at-Risk and Expected Shortfall using independently simulated returns.
-- Interactive Streamlit dashboard, Dockerfile, and GitHub Actions tests.
+[Run the dashboard](#run-locally) · [Inspect the alert logic](tradeguard/investigations.py) · [Read my separate NatGas Alpha Lab study](docs/natgas-alpha-lab.md)
+
+How would an analyst trace an unusual execution back to the data that triggered an alert? TradeGuard generates synthetic executions, checks their quality and returns a ranked investigation queue with trade IDs and an explanation for every flag.
+
+**Python · pandas · NumPy · SQLite · Streamlit · pytest**
+
+## Follow one alert
+
+1. [Generate and validate executions](tradeguard/core.py) for NG, ES, NQ and CL. Duplicate IDs or invalid prices stop the investigation before ranking.
+2. [Rank trades](tradeguard/investigations.py) by quantity × price. The default screen includes values at or above the sample’s 99th percentile. Ties can flag more than 1% of the sample.
+3. [Inspect the dashboard](app.py), download the flagged rows and use the original trade ID to look up the execution in [SQLite](tradeguard/storage.py).
+
+**Why the threshold matters.** A pooled threshold can favor high-priced instruments. Two trades with equal quantities can have very different price scales and contract multipliers. A useful next test is to compare alert rates by symbol before and after applying contract specifications.
+
+The dashboard also illustrates 95% historical VaR and Expected Shortfall on an independent simulated return series. All executions are synthetic.
 
 ## Run locally
 Requires Python 3.10+.
@@ -40,7 +48,7 @@ print(len(load_trades("trades.sqlite")))
 ```
 
 ## Methodology and limitations
-- The investigation engine flags notional values above the chosen **sample** quantile. This is a screening heuristic, not a market-abuse classifier.
+- The investigation engine flags notional values at or above the chosen **sample** quantile. This is a screening heuristic, not a market-abuse classifier.
 - Prices and quantities are synthetic; their product is a demonstration notional proxy, **not** reliable exchange-traded contract exposure.
 - Historical VaR/Expected Shortfall are measured in return units on a separate simulated return series, not the transaction book. They are illustrative rather than validated forecasts.
 - No production authentication, live data ingestion, backtesting, compliance certification, or operational SLAs are provided.
