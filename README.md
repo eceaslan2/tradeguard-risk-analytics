@@ -1,5 +1,7 @@
 # TradeGuard
 
+**Development recorded since:** 17 December 2026 · **Public repository created:** 17 December 2026 · **Status:** Research prototype
+
 **Trading surveillance and risk analytics · Ece Aslan**
 
 [Run the dashboard](#run-locally) · [Inspect the alert logic](tradeguard/investigations.py) · [Read my separate NatGas Alpha Lab study](docs/natgas-alpha-lab.md)
